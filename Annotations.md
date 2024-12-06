@@ -1,5 +1,3 @@
-# Annotations
-
 Generating code has certain limitations when it comes to expressiveness.
 Furthermore, there are many minor properties that the user would want to verify about their code,
 but which don't deserve a full language feature.

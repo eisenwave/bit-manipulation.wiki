@@ -1,5 +1,3 @@
-= Terms and definitions
-
 [[constant-declaration]]constant (declaration)::
 A declaration is a _constant_ if it is a `const_declaration`.
 For example:

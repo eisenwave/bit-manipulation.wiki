@@ -201,7 +201,8 @@ Specifies an equivalent method in the Java language.
 
 #### Example
 ```rust
-@java_equivalent(Integer.reverse) // with no package name provided, java.lang.Integer is assumed
+// with no package name provided, java.lang.Integer is assumed
+@java_equivalent(Integer.reverse)
 function reverse_bits(x: Uint(32)) -> Uint(32) {
     // TODO: implement in BMS
 }
@@ -218,6 +219,37 @@ static int f(int x) {
 ```
 Notice that the call to `reverse_bits` has been replaced entirely with `Integer.reverse`.
 
+### `@c_equivalent(function, include, since)`
+
+Specifies an equivalent function in the C language.
+
+**Applies to:** Functions.
+
+#### Parameters
+- `function` (string) specifies the foreign equivalent function name.
+- `include` (string) specifies the header which the function is located in.
+  This argument can and should be omitted for compiler intrinsic functions.
+- `since` (integer) specifies the minimum C version required for this equivalent.
+
+#### Example
+```rust
+@c_equivalent(stdc_count_ones, include=stdbit.h, since=23)
+function count_ones(x: Uint(32)) -> Uint(32) {
+    // TODO: implement in BMS
+}
+
+function f(x: Uint(32)) -> Uint(32) {
+    return count_ones(x) + 1;
+}
+```
+When generating C23 with headers, this would result in:
+```c
+#include <stdbit.h>
+
+uint32_t f(uint32_t x) {
+    return stdc_count_ones(x) + 1;
+}
+```
 
 ## Generics
 

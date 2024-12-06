@@ -1,0 +1,249 @@
+# Annotations
+
+Generating code has certain limitations when it comes to expressiveness.
+Furthermore, there are many minor properties that the user would want to verify about their code,
+but which don't deserve a full language feature.
+
+BMS solves these issues with *annotations*, which are attached to other language constructs.
+For example:
+```rust
+@immutable // applies to following variable declaration
+let x = 0;
+x = 1; // error, x is marked immutable
+```
+
+Annotations can optionally be provided with arguments,
+which may be named or provided sequentially.
+
+## Variable control
+
+### `@immutable`
+
+`@immutable` marks a variable as immutable.
+
+**Applies to:** Variables.
+
+**Parameters:** None.
+
+#### Example
+
+```rust
+@immutable // applies to following variable declaration
+let x = 0;
+x = 1; // error, x is marked immutable
+```
+
+### `@inline` (on variables and constants)
+
+`@inline` replaces usages of variables and constants with their value.
+This transformation only takes place when a variable's or constant's value is known at the point where its value is accessed.
+
+Furthermore, if inlining eliminates all uses of a variable, the variable itself is not emitted.
+
+**Applies to:** Variables and constants.
+
+**Parameters:** None.
+
+#### Example
+
+```rust
+// @inline
+let x = 10;
+let y = x * x;
+// @inline
+let z = y * y;
+```
+Without the use of `@inline` here, this code is transformed into C:
+```cpp
+int x = 10;
+int y = x * x;
+```
+When uncommenting both occurences of `@inline` the resulting code looks as follows:
+```cpp
+int y = 10 * 10;
+```
+
+Note: inlining does not always eliminate a variable completely.
+Consider the following example:
+```rust
+function f(x: Int) -> Void {
+    @inline
+    let i = 0;
+    let j = i;
+    i = x;     // assign unknown parameter x to variable i here
+    let k = i;
+}
+```
+The resulting C code would look something like:
+```cpp
+void f(int x) {
+    int i = 0;
+    int j = 0;
+    i = x;
+    k = i;
+}
+```
+Notice that the use of `i` in the initialization of `j` has been replaced with a constant `0`,
+but `i` still exists.
+
+## Loop control
+
+### `@loop_variable`
+
+`@loop_variable` marks a variable a *loop variable*.
+Such a variable should immediately precede a loop.
+This affects codegen, where languages that support `for` loops will treat this variable specially.
+
+A program is erroneous if a loop variable is modified outside of the loop which immediately follows it.
+
+**Applies to:** Variables.
+
+**Parameters:** None.
+
+#### Example
+```rust
+@loop_variable
+let i = 0;
+while i < 5 {
+   @loop_step // see below
+   i = i + 1;
+}
+
+i = 10; // error: cannot modify loop variable outside loop
+```
+Not considering `i = 10`, this program would be translated into the following C99:
+```cpp
+for (int i = 0; i < 5; ++i) { }
+```
+
+### `@loop_step`
+
+`@loop_step` marks an assignment as a *loop step*.
+A loop step shall be located within a loop, and shall be the last statement in its containing loop.
+
+**Applies to:** Assignments.
+
+**Parameters:** None.
+
+See above for an example.
+
+### `@unroll(n)`
+
+Demands that a loop should be unrolled, up to a certain amount of iterations `n`.
+The condition of the loop shall have a known value throughout every iteration,
+and its amount of iterations shall not exceed `n`.
+
+**Applies to:** Loops.
+
+#### Parameters
+- `n` (integer) the maximum amount of loop iterations to unroll
+
+#### Example
+
+Loop unrolling is a language-agnostic transformation, meaning that all language back-ends benefit from it.
+```rust
+let x = 1;
+let i = 0;
+@unroll(2)
+while i < 2 {
+    x = x << 1;
+    i = i + 1;
+}
+```
+This code is transformed into:
+```rust
+let x = 1;
+let i = 0;
+// i == 0
+x = x << 1;
+i = i + 1;
+// i == 1
+x = x << 1;
+i = i + 1;
+```
+Note that `i` is now totally useless here, and we should use `@inline` to remove it:
+```rust
+let x = 1;
+@inline
+let i = 0;
+@unroll(2)
+while i < 2 {
+    x = x << 1;
+    i = i + 1;
+}
+```
+... is translated into:
+```rust
+let x = 1;
+x = x << 1;
+x = x << 1;
+```
+Note that the value of `x` is also obviously known after this point,
+and it would make sense to mark it `inline`.
+
+## Foreign equivalents
+
+When translating BMS into other languages, there are often direct equivalents via compiler intrinsics or standard library functions which abstract those.
+For example, a `reverse_bits` function has a direct equivalent through an `rbit` ARM instruction, through `Integer.reverse` in Java, etc.
+For high-quality codegen, it therefore makes no sense to not simply emit calls to such equivalents.
+
+Equivalent annotations are always applied to a function which matches the signature of the foreign equivalent exactly,
+with types obviously remapped (e.g. `Uint(32)` onto `int` in Java).
+
+### `@java_equivalent(method)`
+
+Specifies an equivalent method in the Java language.
+
+**Applies to:** Functions.
+
+#### Parameters
+- `method` (string) specifies the foreign equivalent method, of the form `Class.method`.
+
+#### Example
+```rust
+@java_equivalent(Integer.reverse) // with no package name provided, java.lang.Integer is assumed
+function reverse_bits(x: Uint(32)) -> Uint(32) {
+    // TODO: implement in BMS
+}
+
+function f(x: Uint(32)) -> Uint(32) {
+    return reverse_bits(x) + 1;
+}
+```
+When generating Java, this would result in:
+```java
+static int f(int x) {
+    return Integer.reverse(x) + 1;
+}
+```
+Notice that the call to `reverse_bits` has been replaced entirely with `Integer.reverse`.
+
+
+## Generics
+
+### `@instantiate(n...)`
+
+Explicitly instantiates a generic function in language back-ends that don't support generics with a set of bit-widths.
+
+**Applies to:** Functions.
+
+#### Parameters
+- `n...` a list of integers specifying the widths to instantiate with.
+
+#### Example
+```rust
+@instantiate(32, 64)
+function plus(x: Uint(N), y: Uint(N)) -> Uint(N) {
+    return x + y;
+}
+```
+When transforming into C code (which does not support generics that could express `plus`), this results in:
+```c
+uint32_t plus_u32(uint32_t x, uint32_t y) {
+    return x + y;
+}
+
+uint64_t plus_u64(uint64_t x, uint64_t y) {
+    return x + y;
+}
+```

@@ -243,7 +243,8 @@ function f(x: Uint(32)) -> Uint(32) {
 }
 ```
 When generating C23 with headers, this would result in:
-```c
+```cpp
+#include <stdint.h>
 #include <stdbit.h>
 
 uint32_t f(uint32_t x) {

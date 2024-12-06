@@ -49,17 +49,73 @@ function reverse(x: Uint(N)) -> Uint(N)
 
 BMS programs contain a sequence of one of the following:
 
-1. Comments (can appear anywhere, and won't be mentioned in the rest of this documentation).
-2. Functions definitions.
-3. Constants.
+- Comments (can appear anywhere, and won't be mentioned in the rest of this documentation).
+- Functions definitions (`function ...`)
+- Constants (`const ...`)
 
 ## Types
 
-Any value has an associated type, which is one of:
-- `Void`, a type with only one value.
-- `Bool`, `true` or `false`.
-- `Int`, an infinite-precision integer.
-- `Uint(N)`, an N-bit unsigned integer.
+Any value, variable, and constant has a type, which is one of
+`Void`, `Bool`, `Int`, or `Uint(N)` where `N` is some constant expression.
+
+### `Void`
+
+`Void` is a type with only only value, namely `Void`.
+Values of type `Void` can only be obtained as the result of calling a function returning `Void`
+and communicate that the returned value of the function is irrelevant to the caller:
+
+```rust
+// this function only tests something, but has no result
+function assert_positive(x: Int) -> Void {
+    assert(x >= 0);
+    // return statement can be omitted when the return type is Void
+}
+```
+
+### `Bool`
+
+There are two values of type `Bool`: `true` and `false`.
+Such values can be used as the condition of if statements and loops:
+```rust
+let a = true;
+let b = false;
+let c = a || b; // c is true
+
+if c {
+    // do something conditionally
+}
+```
+
+It is also possible to obtain a `Bool` by combining other `Bools` through `&&`, `||`, `==`, and other operators.
+
+### `Int`
+
+`Int` simultaneously represents infinite precision integers and minimal precision integers, ... it's a bit paradoxical.
+You can think of it as an "unspecified precision" integer.
+During constant evaluation and in the compiler's internal analysis,
+a very large type is used to hold values of `Int`.
+
+However, during conversion to languages like C, it is mapped onto the language's "natural integer type",
+which could be `int` in the case of C.
+Therefore, it shouldn't be relied on that `Int` has unlimited precision.
+As long as all values of `Int` are known or constant, it can be treated as quasi-infinite.
+If they are unknown, they should only be used for very small integers, such as loop indices.
+For example:
+```rust
+function awoo(x: Uint(32)) -> Uint(32) {
+    // bad: i could be mapped onto int in C,
+    // and int is only required to be at least 16-bit
+    let i: Int = 3000000;
+    return x * i;
+}
+```
+
+### `Uint(N)`
+
+`Uint(N)` (where `N` is some constant expression of type `Int`)
+is an unsigned integer type.
+All arithmetic operations between values of type `Uint(N)` are performed modulo `2^N`,
+exactly as it works in typical languages like C or Rust which support unsigned integers.
 
 ## Literals
 

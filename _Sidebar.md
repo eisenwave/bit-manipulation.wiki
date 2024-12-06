@@ -1,5 +1,5 @@
-## [[Bit Manipulation Script]]
+## Bit Manipulation Script
 
-- [[Bit Manipulation Script]]
+- [[Introduction]]
 - [[Annotations]]
 - [[Terms and definitions]]

@@ -1,16 +1,34 @@
 = Terms and definitions
 
-[[constant]]constant:: The value of an expression is *constant* if
-- the expression is a literal,
-- the expression is an `id_expression` which names a constant,
-- every sub-expression in the expression is constant.
+[[constant-declaration]]constant (declaration)::
+A declaration is a _constant_ if it is a `const_declaration`.
+For example:
+```rust
+const x = 0;
+```
 
-[[known]]known:: The value of an expression is *known* if it is constant
+[[variable-declaration]]variable (declaration)::
+A declaration is a _variable_ if it is a `let_declaration`.
+For example:
+```rust
+let i = 0;
+```
+
+[[constant-value]]constant (value)::
+The value of an expression *e* is _constant_ if
+- *e* is a `literal`,
+- *e* is an `id_expression` which names a constant, or
+- every sub-expression in *e* is constant.
+
+[[known-value]]known (value)::
+The value of an expression is _known_ if it is constant
 or if the value can be determined through analysis.
 For example:
 ```rust
 let i = 0; // 0 is constant and therefore known
 let j = i; // i is not constant, but it may be known because its value has to be zero at this point
 ```
+**Note:** The exact set of conditions under which a non-constant value is known may change over time based on the compiler's capabilities.
 
-[[unknown]]unknown:: The value of an expression is *unknown* if it is not known (see above).
+[[unknown-value]]unknown (value)::
+The value of an expression is _unknown_ if it is not known (see above).

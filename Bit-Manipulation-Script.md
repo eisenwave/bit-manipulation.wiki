@@ -1,5 +1,3 @@
-# Bit manipulation script (BMS)
-
 ## Introduction
 
 BMS is a simple statically typed language that borrows elements mostly from C and Rust.

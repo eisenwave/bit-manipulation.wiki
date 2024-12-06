@@ -200,7 +200,7 @@ Specifies an equivalent method in the Java language.
 #### Example
 ```rust
 // with no package name provided, java.lang.Integer is assumed
-@java_equivalent(Integer.reverse)
+@java_equivalent("Integer.reverse")
 function reverse_bits(x: Uint(32)) -> Uint(32) {
     // TODO: implement in BMS
 }
@@ -231,7 +231,7 @@ Specifies an equivalent function in the C language.
 
 #### Example
 ```rust
-@c_equivalent(stdc_count_ones, include=stdbit.h, since=23)
+@c_equivalent("stdc_count_ones", include="stdbit.h", since=23)
 function count_ones(x: Uint(32)) -> Uint(32) {
     // TODO: implement in BMS
 }

@@ -18,7 +18,7 @@ let i = 0;
 The value of an expression *e* is _constant_ if
 - *e* is a `literal`,
 - *e* is an `id_expression` which names a constant, or
-- every sub-expression in *e* is constant.
+- the value of every sub-expression in *e* is constant.
 
 [[known-value]]known (value)::
 The value of an expression is _known_ if it is constant

@@ -1,4 +1,4 @@
-## Introduction
+## Foreword
 
 BMS is a simple statically typed language that borrows elements mostly from C and Rust.
 This language exists solely to document bit manipulation operations, so it is intentionally

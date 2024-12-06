@@ -321,7 +321,7 @@ function f(y: Int) -> Void {
 }
 ```
 
-### `@remove_if_unkown`
+### `@false_if_unknown`
 
 During codegen, if the value of the condition is known, the if statement is optimized away as unconditional code.
 Otherwise, the if statement is removed entirely.
@@ -342,7 +342,7 @@ some of these special case checks should only be performed when it is "free" to 
 
 ```rust
 function ceil_pow2(x: Uint(32)) -> Uint(32) {
-    @remove_if_unknown
+    @false_if_unkown
     if is_pow2_or_zero(x) {
         return x;
     }

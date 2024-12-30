@@ -1,7 +1,9 @@
-BMD consists of only a small amount of elements.
+BMD is a markup language.
+It consists of only a small amount of elements:
+
 1. Plain text, where empty lines separate paragraphs.
 2. `/* block comments */` and `// line comments`
-4. `\elements`, `\elements{...}` and `\elements[a = ..., b = ...]{...}`
+4. `\directives`, `\directives{...}` and `\directives[a = ..., b = ...]{...}`
 
 BMD largely translates 1:1 into HTML, although it is more convenient to write.
 For example, BMD translates into HTML as follows:
